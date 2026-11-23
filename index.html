@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GMT. studio — tito.type</title>
+  <meta name="description" content="GMT. studio — Graphic design e product design. Based in Fano, IT. Efficacemente semplice.">
+  <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    /* 1px di Figma (frame 1440) = --u px sullo schermo */
+    (function () {
+      function setU() { document.documentElement.style.setProperty('--u', (document.documentElement.clientWidth / 1440) + 'px'); }
+      setU(); window.addEventListener('resize', setU);
+    })();
+  </script>
+</head>
+<body class="is-loading">
+
+  <!-- Preloader -->
+  <div class="loader" aria-hidden="true">
+    <div class="loader__word" data-split>GMT. studio</div>
+    <div class="loader__count"><span>0</span>%</div>
+  </div>
+
+  <!-- Cursore -->
+  <div class="cursor" aria-hidden="true">
+    <svg class="cursor__laptop" viewBox="0 0 40 28" width="40" height="28">
+      <!-- schermo -->
+      <g class="cursor__lid">
+        <rect x="6" y="1" width="28" height="19" rx="2.2" fill="#f2e8d5"/>
+        <rect x="8" y="3" width="24" height="15" rx="0.8" fill="#5d0002"/>
+        <circle cx="20" cy="2" r="0.45" fill="#5d0002"/>
+        <path class="cursor__arrow" d="M16.5 13.5l7-7M18 6.5h5.5V12" fill="none" stroke="#f2e8d5" stroke-width="1.6" stroke-linecap="square"/>
+      </g>
+      <!-- base -->
+      <path d="M1 21.2h38v1.3c0 1.6-1.3 2.8-2.9 2.8H3.9C2.3 25.3 1 24.1 1 22.5z" fill="#f2e8d5"/>
+      <rect x="16.5" y="21.2" width="7" height="1.2" rx="0.6" fill="#5d0002" opacity=".35"/>
+    </svg>
+  </div>
+
+  <header class="nav">
+    <span class="nav__item" style="--cx:319.5">GRAPHIC DESIGN</span>
+    <span class="nav__item" style="--cx:717.5">BASED IN FANO, IT</span>
+    <span class="nav__item" style="--cx:1119.5">PRODUCT DESIGN</span>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="top">
+      <h1 class="hero__title" data-split>GMT. studio</h1>
+      <p class="hero__claim" data-split="words">Efficacemente semplice</p>
+      <div class="hero__media media">
+        <img src="assets/img/hero.png" class="crop" alt="GMT. studio" style="width:109.93%;height:134.24%;left:-5.21%;top:-19.89%">
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section class="projects" id="projects">
+      <h2 class="section-title" data-split data-scroll-split>projects</h2>
+      <div class="projects__list" id="projects-list"><!-- generati da js/projects.js --></div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="about" id="about">
+      <h2 class="section-title section-title--about" data-split data-scroll-split>about&nbsp;&nbsp;me</h2>
+      <div class="about__wrap">
+        <div class="about__bg media">
+          <img src="assets/img/about-bg.jpg" class="crop" alt="Gianmarco" style="width:154.77%;height:161.2%;left:0.02%;top:-23.41%">
+        </div>
+        <div class="about__text">
+          <p>Hi, I’m Gianmarco!</p>
+          <p>I’m a second-year Design student at the University of the Republic of San Marino, i work across graphic design and product design. </p>
+          <p>They are different disciplines with different languages, but they start from the same place: an idea worth building. </p>
+          <p>I follow it from the first sketch to the finished piece, and I care about every decision in between.</p>
+          <p>My way of seeing comes from the outdoors. I sail, hike, and climb, and I’ve never been interested in experiencing nature from a distance. </p>
+          <p>I like to live it the way a mountain animal would: instinctively, up close. On the water, on a trail, or on a rock face, you learn to read your surroundings fast. The lines of a hull, the texture of stone, the way light shifts through the day. That is where my sense of form, color, and composition comes from.Photography is how I hold on to it. </p>
+          <p>I travel to discover new places and to understand the habits, customs, and traditions of the people who live there. The best photographs, like the best designs, come from paying attention.</p>
+          <p class="empty">&#8203;</p>
+          <p>This site brings together my projects, my experiments, and the images that shape how I work! <a href="#projects" class="link">Explore my projects!</a></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACTS -->
+    <section class="contacts" id="contacts">
+      <h2 class="section-title" data-split data-scroll-split>contacts</h2>
+      <div class="brand brand--contacts">
+        <div class="brand__title" data-split data-scroll-split>GMT. studio</div>
+        <div class="brand__claim">un tipo di grafica</div>
+      </div>
+      <ul class="contacts__list">
+        <li>
+          <span class="contacts__label">e-mail</span>
+          <a class="contacts__value roll" href="mailto:giammitito@yahoo.com"><span data-text="giammitito@yahoo.com">giammitito@yahoo.com</span></a>
+        </li>
+        <li>
+          <span class="contacts__label">tel.</span>
+          <a class="contacts__value roll" href="tel:+393717776553"><span data-text="+39 3717776553">+39 3717776553</span></a>
+        </li>
+        <li>
+          <span class="contacts__label">ig.</span>
+          <a class="contacts__value roll" href="https://www.instagram.com/gmt.studio___/" target="_blank" rel="noopener"><span data-text="@gmt.studio___">@gmt.studio___</span></a>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer meta-row">
+    <span style="--x:0">tito.type</span>
+    <img class="dot" style="--x:384" src="assets/img/dot.png" width="22" height="22" alt="">
+    <a href="#" class="link" style="--x:719">Privacy policy</a>
+    <a href="#" class="link" style="--x:1077">Cookies policy</a>
+  </footer>
+
+  <!-- PANNELLO PROGETTO -->
+  <div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="panel-title" aria-hidden="true" data-lenis-prevent>
+    <div class="panel__curtain"></div>
+    <button class="panel__close" type="button" aria-label="Chiudi progetto"><span></span><span></span></button>
+    <div class="panel__scroll">
+      <article class="panel__inner">
+        <h2 class="panel__title" id="panel-title"></h2>
+        <div class="panel__body"></div>
+        <div class="brand brand--panel">
+          <div class="brand__title">GMT. studio</div>
+          <div class="brand__claim">Efficacemente semplice</div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script src="js/projects.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
