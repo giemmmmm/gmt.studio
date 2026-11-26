@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GMT. studio — tito.type</title>
-  <meta name="description" content="GMT. studio — Graphic design e product design. Based in Fano, IT. Efficacemente semplice.">
+  <meta name="description" content="GMT. studio — Graphic design e product design. Based in Fano, IT. Niente a caso.">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
   <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
   <script>
@@ -23,21 +24,44 @@
     <div class="loader__count"><span>0</span>%</div>
   </div>
 
-  <!-- Cursore -->
-  <div class="cursor" aria-hidden="true">
-    <svg class="cursor__laptop" viewBox="0 0 40 28" width="40" height="28">
-      <!-- schermo -->
-      <g class="cursor__lid">
-        <rect x="6" y="1" width="28" height="19" rx="2.2" fill="#f2e8d5"/>
-        <rect x="8" y="3" width="24" height="15" rx="0.8" fill="#5d0002"/>
-        <circle cx="20" cy="2" r="0.45" fill="#5d0002"/>
-        <path class="cursor__arrow" d="M16.5 13.5l7-7M18 6.5h5.5V12" fill="none" stroke="#f2e8d5" stroke-width="1.6" stroke-linecap="square"/>
-      </g>
-      <!-- base -->
-      <path d="M1 21.2h38v1.3c0 1.6-1.3 2.8-2.9 2.8H3.9C2.3 25.3 1 24.1 1 22.5z" fill="#f2e8d5"/>
-      <rect x="16.5" y="21.2" width="7" height="1.2" rx="0.6" fill="#5d0002" opacity=".35"/>
-    </svg>
+  <!-- Ingresso: timone + nome, si entra cliccando ovunque -->
+  <div class="gate" role="button" tabindex="0" aria-label="Entra nel sito GMT.studio">
+    <div class="gate__mark" aria-hidden="true">
+      <svg viewBox="0 0 64 64" focusable="false">
+        <circle cx="32" cy="32" r="19" fill="none" stroke="currentColor" stroke-width="5"/>
+        <path d="M32 3V61M3 32H61" stroke="currentColor" stroke-width="5"/>
+        <circle class="gate__dot" cx="32" cy="32" r="7" fill="currentColor"/>
+      </svg>
+    </div>
+    <div class="gate__name" aria-hidden="true">GMT.<span>studio</span></div>
+    <p class="gate__hint" aria-hidden="true">Clicca ovunque per entrare</p>
   </div>
+
+  <!-- Menu fisso in alto a destra -->
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">
+    <span class="menu-btn__icon" aria-hidden="true"><span></span><span></span></span>
+    <span class="menu-btn__label"><span>Menu</span><span aria-hidden="true">Chiudi</span></span>
+  </button>
+  <nav class="menu" id="menu" aria-label="Menu" aria-hidden="true">
+    <ul class="menu__list">
+      <li><a href="#top" data-menu-link><small>01</small><span class="menu__word">home</span></a></li>
+      <li><a href="#projects" data-menu-link><small>02</small><span class="menu__word">projects</span></a></li>
+      <li><a href="#work" data-menu-link><small>03</small><span class="menu__word">categorie</span></a></li>
+      <li><a href="#about" data-menu-link><small>04</small><span class="menu__word">about me</span></a></li>
+      <li><a href="#contacts" data-menu-link><small>05</small><span class="menu__word">contacts</span></a></li>
+    </ul>
+    <div class="menu__foot">
+      <a class="link" href="mailto:giammitito@yahoo.com">giammitito@yahoo.com</a>
+      <a class="link" href="https://www.instagram.com/gmt.studio___/" target="_blank" rel="noopener">@gmt.studio___</a>
+      <span>Based in Fano, IT</span>
+    </div>
+  </nav>
+
+  <!-- Logo fisso in alto a sinistra (cliccandolo si torna su) -->
+  <a href="#" class="logo" aria-label="GMT. studio — torna su">
+    <span class="logo__mark" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="19" fill="none" stroke="currentColor" stroke-width="5"/><path d="M32 3V61M3 32H61" stroke="currentColor" stroke-width="5"/><circle cx="32" cy="32" r="7" fill="currentColor"/></svg></span>
+    <span class="logo__text" aria-hidden="true">GMT<i>.</i><em>studio</em></span>
+  </a>
 
   <header class="nav">
     <span class="nav__item" style="--cx:319.5">GRAPHIC DESIGN</span>
@@ -48,8 +72,10 @@
   <main>
     <!-- HERO -->
     <section class="hero" id="top">
-      <h1 class="hero__title" data-split>GMT. studio</h1>
-      <p class="hero__claim" data-split="words">Efficacemente semplice</p>
+      <div class="hero__head">
+        <h1 class="hero__title" data-split>GMT. studio</h1>
+        <p class="hero__claim" data-split="words">Niente a caso</p>
+      </div>
       <div class="hero__media media">
         <img src="assets/img/hero.png" class="crop" alt="GMT. studio" style="width:109.93%;height:134.24%;left:-5.21%;top:-19.89%">
       </div>
@@ -59,6 +85,11 @@
     <section class="projects" id="projects">
       <h2 class="section-title" data-split data-scroll-split>projects</h2>
       <div class="projects__list" id="projects-list"><!-- generati da js/projects.js --></div>
+    </section>
+
+    <!-- 3. HORIZONTAL SCROLL: scorrendo in verticale la striscia va di lato -->
+    <section class="hscroll" id="work" aria-label="Tutti i progetti">
+      <div class="hscroll__track" id="hscroll-track"><!-- generata da js/main.js --></div>
     </section>
 
     <!-- ABOUT -->
@@ -107,8 +138,8 @@
   </main>
 
   <footer class="footer meta-row">
-    <span style="--x:0">tito.type</span>
-    <img class="dot" style="--x:384" src="assets/img/dot.png" width="22" height="22" alt="">
+    <span style="--x:0"><span class="gmt">GMT</span>.studio</span>
+    <span class="dot" style="--x:384" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="19" fill="none" stroke="currentColor" stroke-width="5"/><path d="M32 3V61M3 32H61" stroke="currentColor" stroke-width="5"/><circle cx="32" cy="32" r="7" fill="currentColor"/></svg></span>
     <a href="#" class="link" style="--x:719">Privacy policy</a>
     <a href="#" class="link" style="--x:1077">Cookies policy</a>
   </footer>
@@ -121,9 +152,12 @@
       <article class="panel__inner">
         <h2 class="panel__title" id="panel-title"></h2>
         <div class="panel__body"></div>
-        <div class="brand brand--panel">
-          <div class="brand__title">GMT. studio</div>
-          <div class="brand__claim">Efficacemente semplice</div>
+        <!-- stessa riga del footer della home -->
+        <div class="footer meta-row panel__footer">
+          <span style="--x:0"><span class="gmt">GMT</span>.studio</span>
+          <span class="dot" style="--x:384" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="19" fill="none" stroke="currentColor" stroke-width="5"/><path d="M32 3V61M3 32H61" stroke="currentColor" stroke-width="5"/><circle cx="32" cy="32" r="7" fill="currentColor"/></svg></span>
+          <a href="#" class="link" style="--x:719">Privacy policy</a>
+          <a href="#" class="link" style="--x:1077">Cookies policy</a>
         </div>
       </article>
     </div>

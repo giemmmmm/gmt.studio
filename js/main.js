@@ -111,12 +111,93 @@
     row.style.setProperty('--mgap', c.mgap);
     row.innerHTML =
       `<span style="--x:0"><span class="gmt">GMT</span>.studio</span>` +
-      `<img class="dot" style="--x:384" src="assets/img/dot.png" width="22" height="22" alt="">` +
+      `<span class="dot" style="--x:384" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="19" fill="none" stroke="currentColor" stroke-width="5"/><path d="M32 3V61M3 32H61" stroke="currentColor" stroke-width="5"/><circle cx="32" cy="32" r="7" fill="currentColor"/></svg></span>` +
       `<span class="center" style="--x:785">${p.title}</span>` +
       `<span style="--x:1164">${p.year}</span>`;
     card.append(row);
     list.append(card);
   });
+
+  /* ---------- striscia orizzontale: parole giganti + miniature dei progetti ---------- */
+  const track = $('#hscroll-track');
+  if (track) {
+    const word = (t, outline) => {
+      const w = document.createElement('span');
+      w.className = 'hscroll__word' + (outline ? ' hscroll__word--outline' : '');
+      w.textContent = t;
+      w.setAttribute('aria-hidden', 'true');
+      return w;
+    };
+    const thumb = (p, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'hthumb';
+      b.dataset.id = p.id;
+      b.setAttribute('aria-label', `Apri il progetto ${p.title}`);
+      b.style.setProperty('--r', `${[-4, 3, -2, 5, -3, 2][i % 6]}deg`);
+      b.style.setProperty('--y', [-60, 50, -20, 70, -50, 30][i % 6]);
+      const src = p.card.media ? p.card.media.src : p.card.pair[0].src;
+      const box = document.createElement('div');
+      box.className = 'media';
+      const im = new Image(); im.src = src; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
+      box.append(im);
+      const label = document.createElement('span');
+      label.className = 'hthumb__label';
+      label.innerHTML = `<span>${p.title}</span><span>${p.year}</span>`;
+      b.append(box, label);
+      return b;
+    };
+    // ogni categoria seguita dai suoi progetti
+    const groups = [
+      ['graphic design', ['ercole', 'double']],
+      ['product design', ['kumaway', 'www']],
+      ['motion design', ['hearth']],
+      ['cinema', ['controcanto']]
+    ];
+    let n = 0;
+    groups.forEach(([label, ids], g) => {
+      track.append(word(label, g % 2 === 1));
+      ids.map(id => PROJECTS.find(p => p.id === id)).filter(Boolean).forEach(p => track.append(thumb(p, n++)));
+    });
+  }
+
+  /* ---------- logo fisso: cliccandolo si torna in cima ---------- */
+  const logo = $('.logo');
+  logo?.addEventListener('click', e => {
+    e.preventDefault();
+    if (window.__lenis) window.__lenis.scrollTo(0, { duration: 1.6 });
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  /* ---------- menu ---------- */
+  const menuBtn = $('.menu-btn');
+  const menu = $('#menu');
+  if (menuBtn && menu) {
+    const setMenu = open => {
+      document.body.classList.toggle('menu-open', open);
+      menuBtn.setAttribute('aria-expanded', open);
+      menuBtn.setAttribute('aria-label', open ? 'Chiudi il menu' : 'Apri il menu');
+      menu.setAttribute('aria-hidden', !open);
+      if (open) { window.__lenis?.stop(); setTimeout(() => $('a', menu)?.focus({ preventScroll: true }), 400); }
+      else window.__lenis?.start();
+    };
+    menuBtn.setAttribute('aria-label', 'Apri il menu');
+    menuBtn.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && document.body.classList.contains('menu-open')) { setMenu(false); menuBtn.focus(); }
+    });
+    $$('[data-menu-link]', menu).forEach(a => a.addEventListener('click', e => {
+      e.preventDefault();
+      const target = $(a.getAttribute('href'));
+      setMenu(false);
+      // aspetta che la tendina inizi a chiudersi, poi scorre alla sezione
+      setTimeout(() => {
+        if (!target) return;
+        if (window.__lenis) window.__lenis.scrollTo(target, { offset: a.hash === '#top' ? 0 : -40, duration: 1.6 });
+        else target.scrollIntoView({ behavior: 'smooth' });
+      }, 350);
+    }));
+  }
 
   /* ---------- precarica le immagini dei pannelli (così aprendo un progetto è già tutto pronto) ---------- */
   const preloaded = new Set();
@@ -138,6 +219,7 @@
   if (!hasGsap) {
     document.body.classList.remove('is-loading');
     $('.loader')?.remove();
+    $('.gate')?.remove();
     initPanel(null);
     return;
   }
@@ -148,12 +230,13 @@
   let lenis = null;
   if (!reduced && window.Lenis) {
     lenis = new Lenis({ lerp: 0.09, smoothWheel: true });
+    window.__lenis = lenis;
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add(t => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
     lenis.stop();
     // ancore interne (#projects ecc.) con scroll morbido
-    $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+    $$('a[href^="#"]:not([data-menu-link])').forEach(a => a.addEventListener('click', e => {
       const id = a.getAttribute('href');
       if (id.length > 1 && $(id)) { e.preventDefault(); lenis.scrollTo(id, { offset: -40, duration: 1.6 }); }
     }));
@@ -176,8 +259,66 @@
     return tl;
   }
 
+  /* ---------- INGRESSO: il timone gira, si ingrandisce e dal centro esce il sito ---------- */
+  const gate = $('.gate');
+  function showGate() {
+    const mark = $('.gate__mark', gate);
+    gsap.set(mark, { force3D: false });   // ridisegna il timone a ogni frame: resta nitido anche gigante
+    // il timone gira sempre, senza mai fermarsi: piano mentre aspetta, poi accelera
+    let spin = null;
+    const startSpin = () => { if (!spin) spin = gsap.to(mark, { rotation: '+=360', duration: 7, ease: 'none', repeat: -1 }); };
+    const appear = gsap.timeline({ defaults: { ease: 'expo.out' } })
+      .from(mark, { scale: 0, duration: 1.6 })
+      .from('.gate__name', { yPercent: 60, opacity: 0, duration: 1.1 }, '-=1.2')
+      .from('.gate__hint', { opacity: 0, duration: 0.8 }, '-=0.6')
+      .add(() => gate.focus({ preventScroll: true }));
+    // entra girando e prosegue con la stessa velocità: nessuno stacco
+    // stessa velocità del giro d'attesa (360° in 7 s), così non c'è mai uno stacco
+    const firstTurn = gsap.fromTo(mark, { rotation: -360 * 1.6 / 7 }, { rotation: 0, duration: 1.6, ease: 'none', onComplete: startSpin });
+
+    let entered = false;
+    const enter = () => {
+      if (entered) return;
+      entered = true;
+      appear.progress(1).kill();
+      if (!spin) { firstTurn.kill(); startSpin(); }
+      gate.classList.add('is-entering');
+      gate.style.cursor = 'default';
+      const base = mark.offsetWidth;                         // lato del timone in px
+      const dotR = base * 7 / 64;                            // raggio del pallino centrale
+      const cover = Math.hypot(window.innerWidth, window.innerHeight) / 2;
+      const huge = (cover * 1.15) / dotR;                    // scala a cui il pallino copre lo schermo
+      const open = huge * 0.12;                              // da qui la finestra sul sito si apre dentro il pallino
+      const DUR = 3.4;
+      gsap.to(['.gate__name', '.gate__hint'], { y: 40, opacity: 0, duration: 0.5, ease: 'power2.in', stagger: 0.05 });
+      // la rotazione accelera in modo continuo (sempre più giri al secondo)
+      gsap.to(spin, { timeScale: 16, duration: DUR, ease: 'power2.in' });
+      // il timone cresce senza pause fino a uscire dallo schermo
+      gsap.to(mark, {
+        scale: huge, duration: DUR, ease: 'power4.in',
+        onUpdate: () => {
+          const sc = gsap.getProperty(mark, 'scale');
+          const p = Math.max(0, Math.min(1, (sc - open) / (huge - open)));
+          // il buco resta dentro il pallino crema: il centro non cambia colore, si apre una finestra
+          gate.style.setProperty('--hole', (dotR * sc * Math.pow(p, 0.6)) + 'px');
+        },
+        onComplete: () => {
+          spin.kill();
+          gate.remove();
+          document.body.classList.remove('is-loading');
+          lenis?.start();
+          openFromUrl();
+        }
+      });
+      gsap.delayedCall(DUR - 0.9, () => intro());
+    };
+    gate.addEventListener('click', enter);
+    gate.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); enter(); } });
+  }
+
   if (reduced) {
     loader.remove();
+    gate?.remove();
     document.body.classList.remove('is-loading');
   } else {
     const lChars = split($('.loader__word'));
@@ -187,14 +328,17 @@
     tl.from(lChars, { yPercent: 110, duration: 1, stagger: 0.05, ease: 'expo.out' })
       .to(counter, { v: 100, duration: 1.6, ease: 'power2.inOut', onUpdate: () => { count.textContent = Math.round(counter.v); } }, 0)
       .to(lChars, { yPercent: -110, duration: 0.7, stagger: 0.03, ease: 'expo.in' }, '+=0.15')
-      .to(loader, { clipPath: 'inset(0 0 100% 0)', duration: 1.1, ease: 'expo.inOut' }, '-=0.25')
+      .add(() => { if (gate) showGate(); }, '-=0.1')
+      .to(loader, { clipPath: 'inset(0 0 100% 0)', duration: 1.1, ease: 'expo.inOut' }, '<')
       .add(() => {
         loader.remove();
-        document.body.classList.remove('is-loading');
-        lenis?.start();
-        openFromUrl();
-      })
-      .add(intro(), '-=0.75');
+        if (!gate) {
+          document.body.classList.remove('is-loading');
+          lenis?.start();
+          openFromUrl();
+          intro();
+        }
+      });
   }
 
   /* ==========================================================
@@ -204,26 +348,44 @@
      d'ingresso è quella all'apertura del sito (preloader + hero).
      ========================================================== */
 
-  /* ==========================================================
-     CURSORE "apri"
-     ========================================================== */
-  const cursor = $('.cursor');
-  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && !reduced) {
-    const xTo = gsap.quickTo(cursor, 'x', { duration: 0.18, ease: 'power3' });
-    const yTo = gsap.quickTo(cursor, 'y', { duration: 0.18, ease: 'power3' });
-    document.documentElement.classList.add('has-cursor');
-    window.addEventListener('mousemove', e => { xTo(e.clientX); yTo(e.clientY); cursor.classList.add('is-visible'); });
-    window.addEventListener('mousedown', () => cursor.classList.add('is-down'));
-    window.addEventListener('mouseup', () => cursor.classList.remove('is-down'));
-    document.addEventListener('mouseleave', () => cursor.classList.remove('is-visible'));
-    document.addEventListener('mouseover', e => {
-      const card = e.target.closest('.card');
-      const link = !card && e.target.closest('a, button');
-      cursor.classList.toggle('is-hover', !!card);
-      cursor.classList.toggle('is-link', !!link);
-    });
-  } else {
-    cursor.style.display = 'none';
+  if (!reduced) {
+    /* 3. HORIZONTAL SCROLL — la sezione si blocca e la striscia scorre di lato */
+    const strip = $('.hscroll');
+    if (strip && track) {
+      strip.classList.add('is-pinned');
+      const dist = () => Math.max(0, track.scrollWidth - window.innerWidth);
+      const skewTo = gsap.quickTo(track, 'skewX', { duration: 0.5, ease: 'power3' });
+      gsap.to(track, {
+        x: () => -dist(), ease: 'none',
+        scrollTrigger: {
+          trigger: strip, start: 'top top', end: () => '+=' + dist(),
+          pin: true, scrub: 1, anticipatePin: 1, invalidateOnRefresh: true,
+          // la striscia si "piega" un po' in base alla velocità dello scroll
+          onUpdate: self => skewTo(gsap.utils.clamp(-6, 6, self.getVelocity() / -400)),
+          onLeave: () => skewTo(0), onLeaveBack: () => skewTo(0)
+        }
+      });
+    }
+
+    /* 2. HOVER — le card si inclinano in 3D seguendo il mouse */
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      $$('.card').forEach(card => {
+        const el = $('.card__media, .card__pair', card);
+        if (!el) return;
+        gsap.set(el, { transformPerspective: 1600, transformOrigin: '50% 50%' });
+        const rx = gsap.quickTo(el, 'rotationX', { duration: 0.8, ease: 'power3' });
+        const ry = gsap.quickTo(el, 'rotationY', { duration: 0.8, ease: 'power3' });
+        card.addEventListener('pointermove', e => {
+          const r = el.getBoundingClientRect();
+          ry(((e.clientX - r.left) / r.width - 0.5) * 6);
+          rx(((e.clientY - r.top) / r.height - 0.5) * -4);
+        });
+        card.addEventListener('pointerleave', () => { rx(0); ry(0); });
+      });
+    }
+
+    // le immagini cambiano le altezze: ricalcola i punti di scroll a caricamento finito
+    window.addEventListener('load', () => ScrollTrigger.refresh());
   }
 
   /* ==========================================================
@@ -237,7 +399,6 @@
     const title = $('.panel__title', panel);
     const body = $('.panel__body', panel);
     const closeBtn = $('.panel__close', panel);
-    const brand = $('.brand--panel', panel);
     const curtain = $('.panel__curtain', panel);
     const animate = hasGsap && !reduced;
     let current = null;
@@ -272,8 +433,6 @@
         el.style.setProperty('--gap', b.gap);
         body.append(el);
       });
-      brand.style.setProperty('--gap', p.footer || 149);
-      brand.style.setProperty('--cx', p.brandX || 0);
       $$('img', body).forEach(i => { i.loading = 'eager'; i.decoding = 'sync'; });
     }
 
@@ -359,8 +518,10 @@
     }
 
     // eventi
-    $$('.card').forEach(c => c.addEventListener('click', () => open(c.dataset.id)));
+    $$('.card, .hthumb').forEach(c => c.addEventListener('click', () => open(c.dataset.id)));
     closeBtn.addEventListener('click', () => close());
+    // i link ancora vuoti (privacy, cookies) non devono chiudere il pannello cambiando l'indirizzo
+    $$('a[href="#"]', panel).forEach(a => a.addEventListener('click', e => e.preventDefault()));
     document.addEventListener('keydown', e => {
       if (!current) return;
       if (e.key === 'Escape') close();
